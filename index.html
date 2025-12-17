@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tests Redes (EPD 1–7) – Repaso interactivo</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a33; --panel2:#0f1730; --text:#e8ecff; --muted:#aab4e6;
+    --ok:#2ecc71; --bad:#ff4d4d; --warn:#f1c40f; --accent:#6aa6ff;
+    --border:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif; background:linear-gradient(180deg,var(--bg),#070a14); color:var(--text);}
+  header{padding:20px 16px; border-bottom:1px solid var(--border); position:sticky; top:0; background:rgba(11,16,32,.92); backdrop-filter: blur(10px); z-index:5;}
+  h1{margin:0; font-size:18px; letter-spacing:.2px;}
+  .sub{margin-top:6px; color:var(--muted); font-size:13px; line-height:1.35}
+  .wrap{max-width:1100px; margin:0 auto; padding:16px;}
+  .grid{display:grid; grid-template-columns: 320px 1fr; gap:14px;}
+  @media (max-width: 980px){ .grid{grid-template-columns:1fr;} header{position:static;} }
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--border); border-radius:14px; padding:14px; box-shadow: 0 10px 30px rgba(0,0,0,.25);}
+  .controls{display:grid; gap:10px;}
+  label{display:block; font-size:12px; color:var(--muted); margin:0 0 6px;}
+  select,input[type="number"]{width:100%; background:#0a0f23; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 10px; outline:none;}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .btns{display:flex; gap:10px; flex-wrap:wrap}
+  button{
+    background:linear-gradient(180deg,#2a3a7a,#1c2a5c);
+    border:1px solid var(--border); color:var(--text); border-radius:12px; padding:10px 12px;
+    cursor:pointer; font-weight:650; letter-spacing:.2px; font-size:13px;
+  }
+  button.secondary{background:transparent;}
+  button:disabled{opacity:.55; cursor:not-allowed}
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+  .pill{background:#0a0f23; border:1px solid var(--border); border-radius:12px; padding:10px;}
+  .pill b{display:block; font-size:16px;}
+  .pill span{color:var(--muted); font-size:12px;}
+  .qhead{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; margin-bottom:10px;}
+  .tag{font-size:12px; color:var(--muted);}
+  .qno{color:var(--muted); font-size:12px;}
+  .question{font-size:15px; line-height:1.4; margin:8px 0 12px;}
+  .choices{display:grid; gap:10px;}
+  .choice{
+    border:1px solid var(--border); background:#0a0f23; border-radius:12px; padding:10px 10px;
+    display:flex; gap:10px; align-items:flex-start; cursor:pointer;
+  }
+  .choice input{margin-top:3px;}
+  .choice.correct{border-color: rgba(46,204,113,.65); background: rgba(46,204,113,.08);}
+  .choice.wrong{border-color: rgba(255,77,77,.65); background: rgba(255,77,77,.08);}
+  .feedback{margin-top:12px; border:1px dashed var(--border); border-radius:12px; padding:12px; background:rgba(0,0,0,.15)}
+  .feedback .title{font-weight:800; margin-bottom:6px;}
+  .ok{color:var(--ok);} .bad{color:var(--bad);} .muted{color:var(--muted)}
+  .explain{margin-top:6px; color:var(--text); line-height:1.45; font-size:13px;}
+  .nav{display:flex; gap:10px; justify-content:space-between; margin-top:12px; flex-wrap:wrap;}
+  .kbd{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        background:#0a0f23; border:1px solid var(--border); padding:2px 6px; border-radius:8px; font-size:12px; color:var(--muted);}
+  .small{font-size:12px; color:var(--muted); line-height:1.4}
+  details{border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:rgba(0,0,0,.12)}
+  summary{cursor:pointer; font-weight:750;}
+  .list{margin:8px 0 0; padding-left:16px; color:var(--muted); font-size:12px; line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Tests interactivos de Redes (EPD 1–7)</h1>
+    <div class="sub">
+      Modo repaso tipo test con corrección inmediata y explicación. Incluye EPD 1 (capa física), EPD 2 (errores), EPD 3 (control de flujo), EPD 4 (IP/subnetting), EPD 5 (diseño LAN y routing), EPD 6 (rutas/diagnóstico), EPD 7 (TCP/cliente-servidor) <b>sin</b> la parte “TRABAJO”.
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card">
+      <div class="controls">
+        <div>
+          <label>Selecciona qué quieres practicar</label>
+          <select id="topic">
+            <option value="ALL">Todas (EPD 1–7)</option>
+            <option value="EPD1">EPD 1 – Capa física (SNR, dB, Nyquist/Shannon)</option>
+            <option value="EPD2">EPD 2 – Detección/corrección (Hamming, paridad, CRC)</option>
+            <option value="EPD3">EPD 3 – Control de flujo (Stop&Wait, ventana, eficiencia)</option>
+            <option value="EPD4">EPD 4 – IP/Subnetting (VLSM, CIDR, rutas)</option>
+            <option value="EPD5">EPD 5 – Diseño LAN / tablas routing (next hop)</option>
+            <option value="EPD6">EPD 6 – Rutas estáticas / ping / tracert / Wireshark</option>
+            <option value="EPD7">EPD 7 – TCP / puertos / cliente-servidor (sin TRABAJO)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Nº de preguntas por sesión</label>
+            <input id="count" type="number" min="5" max="120" value="25"/>
+          </div>
+          <div>
+            <label>Modo</label>
+            <select id="mode">
+              <option value="learn">Aprender (feedback inmediato)</option>
+              <option value="exam">Examen (feedback al final)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Mezclar opciones</label>
+            <select id="shuffleChoices">
+              <option value="yes" selected>Sí</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div>
+            <label>Mezclar preguntas</label>
+            <select id="shuffleQuestions">
+              <option value="yes" selected>Sí</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button id="startBtn">Empezar sesión</button>
+          <button id="resetBtn" class="secondary" disabled>Reiniciar</button>
+          <button id="exportBtn" class="secondary" disabled>Exportar fallos (texto)</button>
+        </div>
+
+        <div class="stats">
+          <div class="pill"><b id="score">0</b><span>Aciertos</span></div>
+          <div class="pill"><b id="progress">0/0</b><span>Progreso</span></div>
+          <div class="pill"><b id="acc">0%</b><span>Precisión</span></div>
+          <div class="pill"><b id="wrong">0</b><span>Fallos</span></div>
+        </div>
+
+        <details>
+          <summary>Atajos</summary>
+          <ul class="list">
+            <li><span class="kbd">1–6</span> seleccionar opción (si hay 6 opciones, hasta <span class="kbd">6</span>)</li>
+            <li><span class="kbd">Enter</span> confirmar / siguiente</li>
+            <li><span class="kbd">R</span> reiniciar sesión</li>
+          </ul>
+        </details>
+
+        <div class="small">
+          Consejo: si mañana es tipo test, alterna <b>“Todas”</b> con sesiones cortas de cada EPD para detectar puntos débiles.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="qhead">
+        <div>
+          <div class="qno" id="qno">Pulsa “Empezar sesión”</div>
+          <div class="tag" id="qtag"></div>
+        </div>
+        <div class="tag" id="qtimer"></div>
+      </div>
+
+      <div class="question" id="qtext">Configura una sesión y empieza. Tendrás corrección con explicación de por qué está bien o mal.</div>
+      <div class="choices" id="choices"></div>
+
+      <div class="feedback" id="feedback" style="display:none">
+        <div class="title" id="fbTitle"></div>
+        <div class="muted" id="fbShort"></div>
+        <div class="explain" id="fbExplain"></div>
+      </div>
+
+      <div class="nav">
+        <button id="checkBtn" disabled>Confirmar</button>
+        <button id="nextBtn" disabled>Siguiente</button>
+        <button id="finishBtn" class="secondary" disabled>Finalizar sesión</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const Q = [
+  // ===== EPD1 =====
+  {epd:"EPD1", q:"(dB) Si una potencia se multiplica por 10, ¿cuántos dB aumenta?", a:["+1 dB","+3 dB","+10 dB","+20 dB"], c:2,
+   why:"dB de potencia: Δ = 10·log10(P2/P1). Si P2/P1=10 ⇒ 10·log10(10)=10 dB."},
+  {epd:"EPD1", q:"(dBm) ¿Qué significa 0 dBm?", a:["0 W","1 W","1 mW","10 mW"], c:2,
+   why:"dBm referencia a 1 mW: P(dBm)=10·log10(P(mW)). 0 dBm ⇒ P=1 mW."},
+  {epd:"EPD1", q:"(SNR) Si S=1 mW y N=0,01 mW, ¿SNR lineal?", a:["0,01","1","10","100"], c:3,
+   why:"SNR=S/N=1/0,01=100."},
+  {epd:"EPD1", q:"(SNR dB) SNR=100 (lineal). ¿SNR en dB?", a:["10 dB","20 dB","30 dB","40 dB"], c:1,
+   why:"SNR(dB)=10·log10(100)=20 dB."},
+  {epd:"EPD1", q:"(Shannon) C=B·log2(1+S/N). Si C/B=4, ¿S/N?", a:["3","7","15","31"], c:2,
+   why:"C/B=4 ⇒ log2(1+S/N)=4 ⇒ 1+S/N=16 ⇒ S/N=15."},
+  {epd:"EPD1", q:"(Nyquist) C=2B·log2(M). Si quieres C=4B, ¿M?", a:["2","4","8","16"], c:1,
+   why:"4B=2B·log2(M) ⇒ log2(M)=2 ⇒ M=4."},
+  {epd:"EPD1", q:"(dBm→mW) ¿Cuánta potencia es 10 dBm?", a:["0,1 mW","1 mW","10 mW","100 mW"], c:2,
+   why:"P(mW)=10^(dBm/10). 10 dBm ⇒ 10 mW."},
+  {epd:"EPD1", q:"(mW→dBm) 0,75 mW corresponde aproximadamente a:", a:["-1,25 dBm","0,75 dBm","1,25 dBm","3 dBm"], c:0,
+   why:"P(dBm)=10·log10(0,75)≈-1,25 dBm."},
+  {epd:"EPD1", q:"(Pérdidas) 6 dB/km en 0,5 km implica una pérdida total de:", a:["1 dB","2 dB","3 dB","6 dB"], c:2,
+   why:"Pérdida total = 6·0,5 = 3 dB."},
+  {epd:"EPD1", q:"(Stop&Wait) En satélite con RTT grande, subir bitrate suele:", a:["Mejorar mucho la tasa útil","Cambiar poco la tasa útil","Romper TCP","Hacer ARP más rápido"], c:1,
+   why:"En Stop&Wait manda RTT≫t_tx; el cuello de botella es propagación."},
+  {epd:"EPD1", q:"(dB) Si una potencia se duplica (×2), el incremento aproximado es:", a:["+1 dB","+3 dB","+6 dB","+10 dB"], c:1,
+   why:"10·log10(2)≈3,01 dB."},
+  {epd:"EPD1", q:"(dB) Si una potencia se reduce a la mitad (×0,5), el cambio es:", a:["+3 dB","−3 dB","−6 dB","−10 dB"], c:1,
+   why:"10·log10(0,5)=−3,01 dB."},
+  {epd:"EPD1", q:"(Shannon) Si S/N=3 y B=1 MHz, la capacidad es:", a:["~1 Mb/s","~2 Mb/s","~3 Mb/s","~4 Mb/s"], c:1,
+   why:"C=B·log2(1+3)=B·log2(4)=2B ⇒ 2 Mb/s."},
+
+  // ===== EPD2 =====
+  {epd:"EPD2", q:"(Hamming) Si un código tiene d_min=3, ¿cuántos errores corrige?", a:["0","1","2","3"], c:1,
+   why:"Corrige ⌊(d_min−1)/2⌋ = 1."},
+  {epd:"EPD2", q:"(Hamming) Si d_min=2, ¿cuántos errores detecta?", a:["0","1","2","3"], c:1,
+   why:"Detecta hasta d_min−1=1 error."},
+  {epd:"EPD2", q:"(Paridad) La paridad impar añade un bit para que el total de 1s sea:", a:["Par","Impar","0","1"], c:1,
+   why:"Paridad impar ⇒ total de 1s impar."},
+  {epd:"EPD2", q:"(Paridad cruzada) Si falla 1 fila y 1 columna:", a:["No detecta","Detecta pero no corrige","Detecta y corrige 1 bit","Corrige todos"], c:2,
+   why:"El cruce identifica el bit único erróneo."},
+  {epd:"EPD2", q:"(CRC) El resto tiene longitud igual al:", a:["Tamaño de D","Tamaño de G","Grado de G","Grado de D"], c:2,
+   why:"Si G tiene grado r, el CRC tiene r bits."},
+  {epd:"EPD2", q:"(CRC) Si el resto al dividir es 0:", a:["Error seguro","No hay error detectado","Se corrige","Falla IP"], c:1,
+   why:"Resto cero ⇒ múltiplo de G ⇒ no se detecta error."},
+  {epd:"EPD2", q:"(Polinomio) x^3 + 1 en binario es:", a:["1011","1001","1110","1101"], c:1,
+   why:"1 0 0 1 → 1001."},
+  {epd:"EPD2", q:"(Hamming) Bits de paridad en posiciones:", a:["Primas","Pares","Potencias de 2","Impares"], c:2,
+   why:"1,2,4,8,..."},
+  {epd:"EPD2", q:"(Hamming) Condición para r bits paridad con m datos:", a:["2^r ≥ m+r+1","2^m ≥ r+m+1","r=log2(m)","m=2^r−1"], c:0,
+   why:"Regla estándar."},
+  {epd:"EPD2", q:"(CRC) La división binaria se implementa con:", a:["Suma","Resta","XOR","AND"], c:2,
+   why:"CRC usa XOR (sin acarreo)."},
+  {epd:"EPD2", q:"(Paridad simple) Paridad detecta seguro:", a:["Cualquier nº de errores","Solo pares","Solo impares","Solo 1 error"], c:2,
+   why:"Detecta un número impar de bits invertidos."},
+  {epd:"EPD2", q:"(Hamming) Síndrome 0111₂ indica error en posición:", a:["3","5","7","15"], c:2,
+   why:"0111₂=7."},
+  {epd:"EPD2", q:"(Hamming) Síndrome 0000 significa:", a:["Error en bit 0","Error múltiple","No hay error detectado","Error en paridad siempre"], c:2,
+   why:"Síndrome 0 ⇒ paridades cuadran."},
+
+  // ===== EPD3 =====
+  {epd:"EPD3", q:"(Stop&Wait) Eficiencia aproximada sin errores:", a:["RTT/(RTT+t_tx)","t_tx/(RTT+t_tx)","B·log2(1+SNR)","2B·log2(M)"], c:1,
+   why:"Stop&Wait: η≈t_tx/(t_tx+RTT)."},
+  {epd:"EPD3", q:"(Satélite) 36.000 km a 300.000 km/s ⇒ t_prop (ida):", a:["0,012 s","0,12 s","1,2 s","12 s"], c:1,
+   why:"t=36000/300000=0,12 s."},
+  {epd:"EPD3", q:"(Ventana) Si W·t_tx ≪ RTT:", a:["η≈1","η≈W·t_tx/RTT","η≈RTT/t_tx","η≈0 siempre"], c:1,
+   why:"Ocupación proporcional a W·t_tx/RTT."},
+  {epd:"EPD3", q:"(BER→Pc) Prob. de trama correcta:", a:["1−pL","(1−p)^L","p^L","log2(1+p)"], c:1,
+   why:"Todos los bits correctos ⇒ (1−p)^L. Aproximación e^{−pL}."},
+  {epd:"EPD3", q:"(Tamaño) Si L sube y p fijo:", a:["Baja P(error)","Sube P(error)","No cambia","Depende de ARP"], c:1,
+   why:"P(error)=1−(1−p)^L aumenta con L."},
+  {epd:"EPD3", q:"(Con errores) η_real≈η_ideal·Pc. Pc es:", a:["Prob. bit erróneo","Prob. trama correcta","RTT/B","SNR(dB)"], c:1,
+   why:"Pc=prob. de éxito sin retransmisión."},
+  {epd:"EPD3", q:"(BER) Si p=10^-5 y L=10.000 bits, pL vale:", a:["0,001","0,01","0,1","1"], c:2,
+   why:"pL=10^-5·10^4=0,1."},
+  {epd:"EPD3", q:"(Aprox) Si pL=0,1, Pc≈e^{-0,1} ≈", a:["0,90","0,50","0,10","0,01"], c:0,
+   why:"e^{-0,1}≈0,905."},
+
+  // ===== EPD4 =====
+  {epd:"EPD4", q:"(Clase A) Máscara por defecto:", a:["/8","/16","/24","/30"], c:0,
+   why:"Clase A: /8."},
+  {epd:"EPD4", q:"(Clase A) Si tomas 8 bits para subredes desde /8:", a:["/12","/16","/20","/24"], c:1,
+   why:"/8+8=/16."},
+  {epd:"EPD4", q:"(Hosts) /27 hosts útiles:", a:["14","30","62","126"], c:1,
+   why:"2^5−2=30."},
+  {epd:"EPD4", q:"(Hosts) /28 hosts útiles:", a:["6","14","30","62"], c:1,
+   why:"2^4−2=14."},
+  {epd:"EPD4", q:"(Bloque) /27 salto último octeto:", a:["8","16","32","64"], c:2,
+   why:"256−224=32."},
+  {epd:"EPD4", q:"(CIDR) Agregar 4 redes /24 contiguas ⇒", a:["/23","/22","/21","/20"], c:1,
+   why:"4=2^2 ⇒ /24→/22."},
+  {epd:"EPD4", q:"(LPM) Longest Prefix Match:", a:["Ruta más antigua","Máscara más corta","Máscara más larga","Menor métrica siempre"], c:2,
+   why:"Se elige el prefijo más específico."},
+  {epd:"EPD4", q:"(No asignables) En una subred no asignas:", a:["Red y broadcast","Pares","Impares","Las .1 y .254"], c:0,
+   why:"Primera (red) y última (broadcast)."},
+  {epd:"EPD4", q:"(VLSM) Se asigna primero:", a:["La más pequeña","La más grande","Da igual","La de menos routers"], c:1,
+   why:"Mayor a menor para encajar."},
+  {epd:"EPD4", q:"(Bloque) /26 salto:", a:["4","16","32","64"], c:3,
+   why:"/26→255.255.255.192 ⇒ salto 64."},
+  {epd:"EPD4", q:"(Hosts) /26 hosts útiles:", a:["14","30","62","126"], c:2,
+   why:"2^6−2=62."},
+  {epd:"EPD4", q:"(Bloque) /25 salto:", a:["64","96","128","192"], c:2,
+   why:"/25→255.255.255.128 ⇒ 128."},
+  {epd:"EPD4", q:"(Default) Ruta 0.0.0.0/0 se usa cuando:", a:["Siempre","Si no hay coincidencia más específica","Solo en LAN","Solo en WiFi"], c:1,
+   why:"Default solo si no hay prefijo más específico."},
+
+  // ===== EPD5 =====
+  {epd:"EPD5", q:"(Next hop) “Siguiente salto” es:", a:["IP del host destino","IP del router vecino al que envío","Dirección de red destino","Broadcast"], c:1,
+   why:"Next hop = router inmediato hacia la red."},
+  {epd:"EPD5", q:"(Directamente conectada) Siguiente salto 0.0.0.0 indica:", a:["Sin red","On-link / conectada","Error de máscara","Ping bloqueado"], c:1,
+   why:"Sale por interfaz local, sin router intermedio."},
+  {epd:"EPD5", q:"(Diseño) Hosts de una LAN incluyen:", a:["Solo PCs","PCs + interfaces router","Solo routers","Solo servidores"], c:1,
+   why:"Cada interfaz en esa LAN consume IP."},
+  {epd:"EPD5", q:"(DHCP) Un rango DHCP NUNCA debe incluir:", a:["Broadcast o red","IPs altas","IPs bajas","Gateway"], c:0,
+   why:"No se asignan red/broadcast y no debe invadir otra subred."},
+
+  // ===== EPD6 =====
+  {epd:"EPD6", q:"(Rutas) Para comunicación entre LANs suele necesitarse:", a:["Solo DNS","Rutas ida y vuelta","Solo CRC","Solo ARP"], c:1,
+   why:"Si falta ruta de vuelta, no vuelve el Reply."},
+  {epd:"EPD6", q:"(Ping) Ping usa:", a:["TCP","UDP","ICMP","ARP"], c:2,
+   why:"ICMP Echo."},
+  {epd:"EPD6", q:"(ARP) ARP resuelve:", a:["IP→MAC","MAC→IP","UDP→TCP","SNR→dB"], c:0,
+   why:"ARP busca la MAC asociada a una IP en la LAN."},
+  {epd:"EPD6", q:"(Tracert) Tracert muestra:", a:["SNR","Saltos (routers)","IPs DHCP","CRC"], c:1,
+   why:"Lista hops intermedios."},
+  {epd:"EPD6", q:"(Diagnóstico) “Tiempo de espera agotado” suele indicar:", a:["No vuelve tráfico o no responde","DNS falla siempre","Máscara /24 mal siempre","ARP siempre falla"], c:0,
+   why:"Puede ser ruta de vuelta, firewall ICMP, host caído, etc."},
+  {epd:"EPD6", q:"(Diagnóstico) “Destino inaccesible” suele indicar:", a:["No hay ruta","SNR bajo","CRC mal","Handshake TCP falló"], c:0,
+   why:"ICMP unreachable por falta de ruta/gateway."},
+
+  // ===== EPD7 =====
+  {epd:"EPD7", q:"(TCP) Three-way handshake:", a:["SYN, ACK, FIN","SYN, SYN-ACK, ACK","ACK, ACK, ACK","RST, SYN, ACK"], c:1,
+   why:"SYN → SYN-ACK → ACK."},
+  {epd:"EPD7", q:"(Puertos) Un puerto identifica:", a:["El equipo","El servicio/aplicación","La máscara","El canal WiFi"], c:1,
+   why:"IP=host, puerto=servicio."},
+  {epd:"EPD7", q:"(TCP vs UDP) UDP es:", a:["Con conexión","Fiable y ordenado","Sin conexión y menos garantías","Handshake obligatorio"], c:2,
+   why:"UDP no garantiza entrega/orden."},
+  {epd:"EPD7", q:"(Wireshark) SYN sin SYN-ACK suele significar:", a:["Todo bien","Puerto cerrado/firewall/IP mal","Normal","CRC ok"], c:1,
+   why:"Si no vuelve SYN-ACK, el servidor no responde."},
+  {epd:"EPD7", q:"(TCP) Cierre típico usa:", a:["SYN","FIN/ACK","ARP","ICMP"], c:1,
+   why:"Cierre con FIN/ACK (y ACK)."},
+];
+
+let session = [], idx = 0, correct = 0, wrong = 0, wrongLog = [];
+let selected = null, locked = false;
+
+const el = (id)=>document.getElementById(id);
+const topicSel = el("topic"), countInp = el("count"), modeSel = el("mode");
+const shQ = el("shuffleQuestions"), shC = el("shuffleChoices");
+
+const startBtn = el("startBtn"), resetBtn = el("resetBtn"), exportBtn = el("exportBtn");
+const checkBtn = el("checkBtn"), nextBtn = el("nextBtn"), finishBtn = el("finishBtn");
+
+const qno = el("qno"), qtag = el("qtag"), qtext = el("qtext"), choicesDiv = el("choices");
+const feedback = el("feedback"), fbTitle = el("fbTitle"), fbShort = el("fbShort"), fbExplain = el("fbExplain");
+const scoreEl = el("score"), progEl = el("progress"), accEl = el("acc"), wrongEl = el("wrong");
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr;}
+function pickQuestions(){
+  const topic = topicSel.value;
+  let pool = Q.slice();
+  if(topic!=="ALL") pool = pool.filter(x=>x.epd===topic);
+  const seen=new Set();
+  pool = pool.filter(x=>{ const k=x.epd+"|"+x.q; if(seen.has(k)) return false; seen.add(k); return true; });
+  if(shQ.value==="yes") shuffle(pool);
+  const n = Math.max(5, Math.min(parseInt(countInp.value||"25",10), 120));
+  return pool.slice(0, Math.min(n, pool.length));
+}
+function updateStats(){
+  scoreEl.textContent = String(correct);
+  wrongEl.textContent = String(wrong);
+  progEl.textContent = session.length ? `${Math.min(idx+1,session.length)}/${session.length}` : "0/0";
+  const total = correct+wrong;
+  accEl.textContent = `${total?Math.round((correct/total)*100):0}%`;
+}
+function resetState(){
+  session=[]; idx=0; correct=0; wrong=0; wrongLog=[];
+  selected=null; locked=false;
+  updateStats();
+  qno.textContent="Pulsa “Empezar sesión”";
+  qtag.textContent="";
+  qtext.textContent="Configura una sesión y empieza. Tendrás corrección con explicación de por qué está bien o mal.";
+  choicesDiv.innerHTML="";
+  feedback.style.display="none";
+  checkBtn.disabled=true; nextBtn.disabled=true; finishBtn.disabled=true;
+  resetBtn.disabled=true; exportBtn.disabled=true;
+}
+function selectChoice(localIdx){
+  if(locked) return;
+  selected = localIdx;
+  choicesDiv.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+  const r = choicesDiv.querySelector(`input[value="${localIdx}"]`);
+  if(r) r.checked=true;
+  checkBtn.disabled=false;
+}
+function renderQuestion(){
+  const item = session[idx];
+  qno.textContent = `Pregunta ${idx+1} de ${session.length}`;
+  qtag.textContent = item.epd;
+  qtext.textContent = item.q;
+
+  let opts = item.a.map((text,i)=>({text,i}));
+  if(shC.value==="yes") opts = shuffle(opts);
+
+  choicesDiv.innerHTML="";
+  selected=null; locked=false;
+  feedback.style.display="none";
+
+  opts.forEach((opt, localIdx)=>{
+    const div=document.createElement("label");
+    div.className="choice";
+    div.tabIndex=0;
+    div.dataset.local=String(localIdx);
+    div.dataset.orig=String(opt.i);
+    div.innerHTML=`<input type="radio" name="choice" value="${localIdx}" /><div><b>${String.fromCharCode(65+localIdx)}.</b> ${opt.text}</div>`;
+    div.addEventListener("click", ()=>selectChoice(localIdx));
+    div.addEventListener("keydown",(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); selectChoice(localIdx);} });
+    choicesDiv.appendChild(div);
+  });
+
+  checkBtn.disabled=true; nextBtn.disabled=true;
+  finishBtn.disabled=false; resetBtn.disabled=false; exportBtn.disabled=false;
+  updateStats();
+}
+function reveal(isCorrect){
+  const item=session[idx];
+  locked=true;
+  const selectedEl = choicesDiv.querySelector(`.choice[data-local="${selected}"]`);
+  const chosenOrig = selectedEl ? parseInt(selectedEl.dataset.orig,10) : null;
+
+  choicesDiv.querySelectorAll(".choice").forEach(ch=>{
+    const orig=parseInt(ch.dataset.orig,10);
+    if(orig===item.c) ch.classList.add("correct");
+    if(chosenOrig!==null && orig===chosenOrig && !isCorrect) ch.classList.add("wrong");
+  });
+
+  feedback.style.display="block";
+  if(isCorrect){
+    fbTitle.innerHTML=`<span class="ok">Correcto ✅</span>`;
+    fbShort.textContent="Bien. Guarda la idea clave.";
+  } else {
+    fbTitle.innerHTML=`<span class="bad">Incorrecto ❌</span>`;
+    fbShort.textContent=`La correcta era: ${item.a[item.c]}`;
+    wrongLog.push({
+      epd:item.epd, q:item.q,
+      chosenText: chosenOrig===null ? "(sin responder)" : item.a[chosenOrig],
+      correctText: item.a[item.c],
+      why:item.why
+    });
+  }
+  fbExplain.textContent=item.why;
+
+  checkBtn.disabled=true;
+  nextBtn.disabled=false;
+}
+function confirm(){
+  if(selected===null || locked) return;
+  const item=session[idx];
+  const selectedEl = choicesDiv.querySelector(`.choice[data-local="${selected}"]`);
+  const chosenOrig = selectedEl ? parseInt(selectedEl.dataset.orig,10) : null;
+  const ok = (chosenOrig===item.c);
+  if(ok) correct++; else wrong++;
+  updateStats();
+  if(modeSel.value==="learn"){
+    reveal(ok);
+  } else {
+    locked=true;
+    checkBtn.disabled=true;
+    nextBtn.disabled=false;
+    feedback.style.display="none";
+    if(!ok){
+      wrongLog.push({
+        epd:item.epd, q:item.q,
+        chosenText: chosenOrig===null ? "(sin responder)" : item.a[chosenOrig],
+        correctText: item.a[item.c],
+        why:item.why
+      });
+    }
+  }
+}
+function next(){
+  if(idx<session.length-1){ idx++; renderQuestion(); }
+  else finish();
+}
+function finish(){
+  const total = correct+wrong;
+  const acc = total?Math.round((correct/total)*100):0;
+  qno.textContent="Sesión finalizada";
+  qtag.textContent="";
+  qtext.innerHTML=`Resultado: <b>${correct}</b> aciertos, <b>${wrong}</b> fallos — Precisión <b>${acc}%</b>.`;
+  choicesDiv.innerHTML="";
+  const box=document.createElement("div");
+  box.className="feedback"; box.style.display="block";
+  let html=`<div class="title">Revisión de fallos</div>`;
+  if(wrongLog.length===0){
+    html+=`<div class="ok">No has fallado ninguna. ✅</div>`;
+  } else {
+    html+=`<div class="muted">Cada fallo con su “por qué”.</div>`;
+    html+=`<div style="margin-top:10px; display:grid; gap:10px;">`;
+    wrongLog.forEach((w,i)=>{
+      html+=`<div style="border:1px solid var(--border); border-radius:12px; padding:10px; background:#0a0f23;">
+        <div class="muted" style="font-size:12px;"><b>${w.epd}</b> · Fallo ${i+1}</div>
+        <div style="margin-top:6px; font-weight:750;">${w.q}</div>
+        <div style="margin-top:6px;"><span class="bad">Tu respuesta:</span> ${w.chosenText}</div>
+        <div style="margin-top:4px;"><span class="ok">Correcta:</span> ${w.correctText}</div>
+        <div class="explain" style="margin-top:6px;">${w.why}</div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+  box.innerHTML=html;
+  choicesDiv.appendChild(box);
+
+  feedback.style.display="none";
+  checkBtn.disabled=true; nextBtn.disabled=true; finishBtn.disabled=true;
+  resetBtn.disabled=false; exportBtn.disabled=false;
+  updateStats();
+}
+function exportWrong(){
+  if(wrongLog.length===0){ alert("No hay fallos en esta sesión. ✅"); return; }
+  let txt="Fallos de la sesión (EPD 1–7)\\n\\n";
+  wrongLog.forEach((w,i)=>{
+    txt += `#${i+1} [${w.epd}]\\nP: ${w.q}\\nTu respuesta: ${w.chosenText}\\nCorrecta: ${w.correctText}\\nPor qué: ${w.why}\\n\\n`;
+  });
+  const blob=new Blob([txt],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="fallos_sesion_redes.txt";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+startBtn.addEventListener("click", ()=>{
+  resetState();
+  session = pickQuestions();
+  if(session.length<5){ alert("No hay suficientes preguntas para ese filtro. Prueba con “Todas”."); resetState(); return; }
+  idx=0; renderQuestion();
+  resetBtn.disabled=false; exportBtn.disabled=false;
+});
+resetBtn.addEventListener("click", resetState);
+checkBtn.addEventListener("click", confirm);
+nextBtn.addEventListener("click", next);
+finishBtn.addEventListener("click", finish);
+exportBtn.addEventListener("click", exportWrong);
+
+document.addEventListener("keydown",(e)=>{
+  if(e.key.toLowerCase()==="r"){ if(!resetBtn.disabled) resetState(); return; }
+  if(e.key==="Enter"){
+    if(!checkBtn.disabled) confirm();
+    else if(!nextBtn.disabled) next();
+    return;
+  }
+  if(["1","2","3","4","5","6"].includes(e.key)){
+    const n=parseInt(e.key,10)-1;
+    if(choicesDiv.querySelector(`.choice[data-local="${n}"]`)) selectChoice(n);
+  }
+});
+</script>
+</body>
+</html>
